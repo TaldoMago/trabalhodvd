@@ -1,0 +1,8 @@
+import { useEffect, useState } from 'react';
+import { Clock3, PackagePlus, TrendingDown } from 'lucide-react';
+import { api } from '../services/api';
+import { Layout } from '../components/Layout';
+type ForecastItem={id:number;name:string;sku:string;stock:number;daily:number;lead:number;days:number;recommend:number};
+export function Forecast(){const [items,setItems]=useState<ForecastItem[]>([]);const [error,setError]=useState('');useEffect(()=>{api<ForecastItem[]>('/forecast').then(setItems).catch(e=>setError(e.message));},[]);
+ return <Layout title="Previsão de estoque" subtitle="Antecipe a reposição com base no consumo médio e prazo do fornecedor.">{error&&<div className="error-box">{error}</div>}<section className="panel"><div className="panel-heading"><div><h2>Planejamento de reposição</h2><p>Estimativa calculada a partir da venda diária e do prazo de entrega</p></div><TrendingDown/></div><div className="table-wrap"><table><thead><tr><th>Produto</th><th>Saldo atual</th><th>Consumo/dia</th><th>Dias restantes</th><th>Prazo fornecedor</th><th>Reposição sugerida</th></tr></thead><tbody>{items.map(i=><tr key={i.id}><td><b>{i.name}</b><small className="table-sub">{i.sku}</small></td><td>{i.stock}</td><td>{i.daily}</td><td><span className={i.days<=i.lead?'stock-badge low':'stock-badge'}><Clock3 size={13}/> {i.days} dias</span></td><td>{i.lead} dias</td><td><b className={i.recommend>0?'danger-text':'success-text'}>{i.recommend>0?`${i.recommend} unidades`:'Sem reposição'}</b></td></tr>)}</tbody></table></div></section><div className="notice"><PackagePlus size={18}/><span>A sugestão considera o prazo de entrega mais uma margem de segurança de 3 dias, conforme a regra do projeto original.</span></div></Layout>;
+}
